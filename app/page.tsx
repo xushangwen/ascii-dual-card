@@ -25,9 +25,9 @@ export default function Home() {
   return (
     <main
       className="min-h-screen flex items-center justify-center transition-colors duration-300"
-      style={{ background: darkMode ? '#0e0e0e' : '#eceae5' }}
+      style={{ background: darkMode ? '#0e0e0e' : '#e5e5e5' }}
     >
-      <div className="flex items-center gap-[clamp(16px,3vw,56px)] px-6 py-8">
+      <div className="flex items-center gap-[clamp(56px,10vw,160px)] px-6 py-8">
         {CARD_DATA.map((card, i) => (
           <AsciiCard
             key={i}

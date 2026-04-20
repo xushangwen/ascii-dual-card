@@ -158,7 +158,7 @@ export function AsciiCard({ title: propTitle, description: propDesc, darkMode, o
      */
     <div
       className="relative flex-shrink-0"
-      style={{ width: 'clamp(300px, 41vw, 548px)', height: 'clamp(480px, 84vh, 920px)' }}
+      style={{ width: 'clamp(260px, 34vw, 460px)', height: 'clamp(420px, 72vh, 780px)' }}
     >
       <CornerBrackets />
 
