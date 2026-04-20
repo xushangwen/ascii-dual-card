@@ -1,0 +1,91 @@
+export const CHAR_ASPECT = 0.6
+
+export type ColorMode = 'bw' | 'color' | 'single'
+
+export interface AsciiParams {
+  cols: number
+  fps: number
+  brightness: number  // -100 ~ +100
+  contrast: number    // -128 ~ +128
+  invert: boolean
+  colorMode: ColorMode
+  fgColor: string
+  bgColor: string
+  charset: string
+}
+
+export interface AsciiCell {
+  char: string
+  r: number
+  g: number
+  b: number
+}
+
+export const CHARSETS: Record<string, string> = {
+  minimal:  ' .:-=',
+  standard: ' .:-=+*#%@',
+  classic:  " .'`^\",:;!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
+  dense:    " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
+  binary:   ' 01',
+  digits:   ' 1234567890',
+  blocks:   ' ░▒▓█',
+  braille:  ' ⠁⠃⠇⡇⣇⣧⣷⣿',
+  geo:      ' ·∘○◎●',
+  lines:    ' ╌─═╪█',
+}
+
+function luminance(r: number, g: number, b: number): number {
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+function applyBrightnessContrast(l: number, brightness: number, contrast: number): number {
+  let v = l + brightness * 2.55
+  const factor = (259 * (contrast + 255)) / (255 * (259 - contrast))
+  v = factor * (v - 128) + 128
+  return Math.max(0, Math.min(255, v))
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const h = hex.replace('#', '')
+  return [
+    parseInt(h.slice(0, 2), 16),
+    parseInt(h.slice(2, 4), 16),
+    parseInt(h.slice(4, 6), 16),
+  ]
+}
+
+export function processFrame(imageData: ImageData, params: AsciiParams): AsciiCell[] {
+  const { data, width: cols, height: rows } = imageData
+  const charset = params.charset || CHARSETS.standard
+  const charLen = charset.length
+  const cells: AsciiCell[] = []
+  const [sr, sg, sb] = hexToRgb(params.fgColor)
+  const [br, bg, bb] = hexToRgb(params.bgColor)
+
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const idx = (row * cols + col) * 4
+      const r = data[idx], g = data[idx + 1], b = data[idx + 2]
+      let l = luminance(r, g, b)
+      l = applyBrightnessContrast(l, params.brightness, params.contrast)
+      if (params.invert) l = 255 - l
+      const char = charset[Math.floor((l / 255) * (charLen - 1))]
+
+      if (params.colorMode === 'bw') {
+        const v = Math.round(l)
+        cells.push({ char, r: v, g: v, b: v })
+      } else if (params.colorMode === 'single') {
+        const t = l / 255
+        cells.push({
+          char,
+          r: Math.round(br + (sr - br) * t),
+          g: Math.round(bg + (sg - bg) * t),
+          b: Math.round(bb + (sb - bb) * t),
+        })
+      } else {
+        cells.push({ char, r, g, b })
+      }
+    }
+  }
+  return cells
+}

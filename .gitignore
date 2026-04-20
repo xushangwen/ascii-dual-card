@@ -1,0 +1,21 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# Next.js 构建产物
+.next/
+out/
+
+# 环境变量（含 API Key，禁止上传）
+.env
+.env.local
+.env*.local
+
+# macOS
+.DS_Store
+
+# TypeScript 增量编译缓存
+*.tsbuildinfo
+
+# Vercel
+.vercel

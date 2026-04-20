@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-space: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), 'Courier New', monospace;
+  --font-playfair: var(--font-playfair-display), Georgia, 'Times New Roman', serif;
+}
+
+.font-space { font-family: var(--font-space); }
+.font-mono  { font-family: var(--font-mono); }
+.font-playfair { font-family: var(--font-playfair); }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+
+/* Tailwind v4 dark mode via class strategy */
+@variant dark (&:where(.dark, .dark *));
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 1px;
+  background: #d4d4d4;
+  outline: none;
+}
+.dark input[type='range'] { background: #555; }
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #222;
+  cursor: pointer;
+}
+.dark input[type='range']::-webkit-slider-thumb { background: #e5e5e5; }
+
+input[type='range']::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #222;
+  cursor: pointer;
+  border: none;
+}
+.dark input[type='range']::-moz-range-thumb { background: #e5e5e5; }
